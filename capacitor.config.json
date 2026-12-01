@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.ysk713.guitarpractice",
+  "appName": "ギター練習",
+  "webDir": "www",
+  "backgroundColor": "#3a2219",
+  "ios": {
+    "contentInset": "never"
+  }
+}

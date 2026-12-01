@@ -1,22 +1,17 @@
 {
   "name": "guitar-practice-app",
+  "private": true,
   "version": "1.0.0",
-  "main": "index.js",
-  "dependencies": {
-    "expo": "~58.1.0",
-    "expo-status-bar": "~58.0.5",
-    "react": "19.3.0",
-    "react-native": "0.88.1",
-    "react-native-safe-area-context": "~5.11.1",
-    "react-native-webview": "14.0.1"
-  },
+  "description": "ギター練習ボードの iPhone アプリ版（Capacitor）",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "build:html": "node scripts/build-html.js",
-    "prestart": "node scripts/build-html.js"
+    "build": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync ios"
   },
-  "private": true
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
 }

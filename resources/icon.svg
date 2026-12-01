@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#3a2219"/>
+  <!-- fretboard -->
+  <rect x="232" y="120" width="560" height="784" rx="36" fill="#4b2d21"/>
+  <rect x="232" y="150" width="560" height="26" fill="#efe7da"/>
+  <g stroke="#c9c4bb" stroke-width="12">
+    <line x1="232" x2="792" y1="330" y2="330"/><line x1="232" x2="792" y1="490" y2="490"/>
+    <line x1="232" x2="792" y1="650" y2="650"/><line x1="232" x2="792" y1="810" y2="810"/>
+  </g>
+  <g stroke="#e9e3d8">
+    <line x1="292" x2="292" y1="150" y2="904" stroke-width="14"/><line x1="380" x2="380" y1="150" y2="904" stroke-width="12"/>
+    <line x1="468" x2="468" y1="150" y2="904" stroke-width="11"/><line x1="556" x2="556" y1="150" y2="904" stroke-width="9"/>
+    <line x1="644" x2="644" y1="150" y2="904" stroke-width="8"/><line x1="732" x2="732" y1="150" y2="904" stroke-width="7"/>
+  </g>
+  <!-- C chord dots -->
+  <g fill="#d2452b">
+    <circle cx="644" cy="250" r="54"/><circle cx="468" cy="410" r="54"/><circle cx="380" cy="570" r="54"/>
+  </g>
+</svg>
