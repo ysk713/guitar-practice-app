@@ -106,7 +106,25 @@ li .d{color:var(--mute);font-size:14px;white-space:nowrap}
 li .m{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tot{display:flex;gap:24px;flex-wrap:wrap}
 .tot div{font-size:13px;color:var(--mute)}.tot b{display:block;font-size:30px;color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
-@media(max-width:820px){.stage,.grid2,.scale-grid,.tun{grid-template-columns:minmax(0,1fr)}}
+.earbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg{display:flex;background:#2a1912;border-radius:12px;padding:4px;gap:4px}
+.seg button{background:transparent;color:var(--tan);padding:8px 14px}
+.seg button[aria-pressed=true]{background:var(--cream);color:var(--wood)}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid #7a5646;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.filebtn:focus-within{outline:3px solid #f0b8aa;outline-offset:2px}
+.earst{font-size:14px;margin-bottom:10px}
+.pbar{height:6px;background:#2a1912;border-radius:3px;overflow:hidden;margin-bottom:14px}.pbar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.earmain{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px;align-items:start;margin-top:8px}
+.earnow{display:block;text-align:center}.earnow svg{width:100%;max-width:260px;display:block;margin:8px auto 0}
+.earhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.earhead b{font-size:20px}
+.ebars{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:380px;overflow-y:auto;padding:2px}
+.ebar{background:var(--wood2);color:var(--cream);border:1px solid #5a3a2d;text-align:left;padding:6px 10px;display:flex;flex-direction:column;gap:2px;min-height:56px}
+.ebar small{font-size:13px;color:var(--tan);font-weight:500}.ebar span{font-size:18px;overflow-wrap:anywhere}.ebar i{color:var(--tan);font-style:normal;font-size:13px}
+.ebar.on{border-color:var(--red);background:#5a2b20}
+.dark input:not([type]),.dark input[type=text]{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #7a5646;border-radius:10px;background:#2a1912;color:var(--cream);min-height:44px;flex:1;min-width:10em}
+@media(max-width:820px){.stage,.grid2,.scale-grid,.tun,.earmain{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:440px){.strings{grid-template-columns:repeat(3,minmax(0,1fr))}.lform{grid-template-columns:minmax(0,1fr) 5em}.lform .add{grid-column:1/-1}.sform{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.next{display:none}}
 </style>
 
@@ -116,6 +134,7 @@ li .m{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button role="tab" data-v="chords" aria-selected="true">コード練習</button>
     <button role="tab" data-v="scales">スケール・TAB</button>
     <button role="tab" data-v="songs">曲</button>
+    <button role="tab" data-v="ear">耳コピ</button>
     <button role="tab" data-v="tuner">チューナー</button>
     <button role="tab" data-v="log">練習ログ</button>
   </nav>
@@ -173,6 +192,33 @@ li .m{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
   </div>
 </div></section>
 
+<section class="band dark view" id="v-ear" hidden><div class="wrap">
+  <div class="earbar">
+    <div class="seg" role="group" aria-label="モード"><button data-em="chord" aria-pressed="true">コード進行を出す</button><button data-em="tab" aria-pressed="false">単音をTABにする</button></div>
+    <div class="row"><label class="ghost filebtn">🎵 音声ファイルを選ぶ<input type="file" id="earFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac"></label><button class="ghost" id="earRec">🎤 マイクで録音</button></div>
+  </div>
+  <div class="lbl earst" id="earStatus">曲のファイル（mp3・m4a・wav など）を選ぶか、マイクで録音してください。解析はこの端末の中だけで行います。</div>
+  <div class="pbar" id="earProg" hidden><i></i></div>
+  <div id="earChord" hidden>
+    <div class="earmain">
+      <div class="board earnow"><div class="lbl">いまのコード</div><div class="cname" id="earNow">–</div><svg id="earDia" viewBox="0 0 120 150" aria-label="コードダイアグラム"></svg></div>
+      <div class="ctrl">
+        <div class="earhead"><div><b id="earKey"></b>　<b id="earBpm"></b><div class="lbl" id="earSum"></div></div>
+          <div class="row"><button class="go" id="earPlay">▶ 原曲を再生</button><button class="ghost" id="earHalf">テンポ÷2</button><button class="ghost" id="earDbl">テンポ×2</button></div></div>
+        <div class="ebars" id="earBars"></div>
+        <div class="row"><input id="earName" maxlength="60" placeholder="曲名" aria-label="曲名"><button class="go" id="earSave">曲に登録してコード練習へ</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="earTab" hidden>
+    <div class="tab" id="earTabGrid"></div>
+    <div class="lbl" id="earTabSum" style="margin:8px 0 12px"></div>
+    <div class="row"><button class="go" id="earTabPlay">▶ TABを再生</button><button class="ghost" id="earOrig">原音を再生</button></div>
+  </div>
+  <p class="lbl" style="margin-top:18px">自動で推定した結果なので、違うところは耳で確かめて直してください。起こしたコードやTABは自分の練習用にとどめ、公開・配布はしないでください。</p>
+  <audio id="earAudio" preload="auto"></audio>
+</div></section>
+
 <section class="band dark view" id="v-tuner" hidden><div class="wrap tun">
   <div class="gauge">
     <svg id="gauge" viewBox="0 0 300 170" aria-hidden="true"></svg>
@@ -206,7 +252,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CH={C:[-1,3,2,0,1,0],G:[3,2,0,0,0,3],D:[-1,-1,0,2,3,2],A:[-1,0,2,2,2,0],E:[0,2,2,1,0,0],Am:[-1,0,2,2,1,0],Em:[0,2,2,0,0,0],Dm:[-1,-1,0,2,3,1],F:[1,3,3,2,1,1],Bm:[-1,2,4,4,3,2],B7:[-1,2,1,2,0,2],Bb:[-1,1,3,3,3,1],Fm:[1,3,3,1,1,1],Gm:[3,5,5,3,3,3],Cm:[-1,3,5,5,4,3],G7:[3,2,0,0,0,1],C7:[-1,3,2,3,1,0],D7:[-1,-1,0,2,1,2],A7:[-1,0,2,0,2,0],E7:[0,2,0,1,0,0],Am7:[-1,0,2,0,1,0],Em7:[0,2,0,0,0,0],Dm7:[-1,-1,0,2,1,1],Cmaj7:[-1,3,2,0,0,0],Fmaj7:[-1,-1,3,2,1,0],Cadd9:[-1,3,2,0,3,0],Dsus4:[-1,-1,0,2,3,3],Asus4:[-1,0,2,2,3,0]};
 const MAIN=['C','G','D','A','E','Am','Em','Dm','F','Bm','G7','C7','D7','A7','E7','Am7','Em7','Cmaj7','Fmaj7','Cadd9','Bb','B7'];
-const shape=n=>CH[n]||CH[String(n).split('/')[0]];
+function shape(n){n=String(n).split('/')[0];if(CH[n])return CH[n];const m=/^([A-G])([#b]?)(maj7|m7|m|7)?/.exec(n);if(!m)return null;
+  const r=({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12,q=m[3]||'',e=(r+8)%12,a=(r+3)%12;
+  const EF={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,-9,1,1,0,-9]},AF={'':[-9,0,2,2,2,0],m:[-9,0,2,2,1,0],'7':[-9,0,2,0,2,0],m7:[-9,0,2,0,1,0],maj7:[-9,0,2,1,2,0]};
+  const useE=e>=1&&(e<=a||a<1),base=useE?e:a;return(useE?EF:AF)[q].map(x=>x<-1?-1:x+base)}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- storage: local first, cloud (per-user private) when available ---------- */
@@ -401,9 +450,140 @@ function renderLog(){const L=sample?SAMPLE:S.log;$('sampleNote').hidden=!sample;
   $('log').innerHTML=L.slice(0,15).map((x,i)=>`<li class="l"><span class="d">${esc(String(x.d).slice(5).replace('-','/'))}</span><span>${esc(x.t)}</span><span class="m">${+x.m||0}分</span>${sample?'<span></span>':`<button class="x" data-del="${i}" aria-label="削除">✕</button>`}</li>`).join('')||'<li class="l"><span></span><span class="hint">まだ記録がありません</span></li>'}
 
 /* ---------- tabs ---------- */
-const VIEWS=['chords','scales','songs','tuner','log'];
-function go(v){if(!VIEWS.includes(v))v='chords';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  if(v!=='tuner')micOff();if(v!=='scales')stopScale();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+/* ---------- 耳コピ：曲からコード進行 / 単音からTAB ---------- */
+const CN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const TPL=[];CN.forEach((r,i)=>[['',[0,4,7]],['m',[0,3,7]],['7',[0,4,7,10]]].forEach(([q,iv])=>{const v=new Float32Array(12);iv.forEach(x=>v[(i+x)%12]=1);TPL.push({n:r+q,r:i,seven:q==='7',v,nrm:Math.sqrt(iv.length)})}));
+const FN=4096,HOP=512,rev=new Uint16Array(FN),cosT=new Float64Array(FN/2),sinT=new Float64Array(FN/2),win=new Float64Array(FN),fre=new Float64Array(FN),fim=new Float64Array(FN);
+for(let i=0;i<FN;i++){let r=0;for(let b=1,j=i;b<FN;b<<=1,j>>=1)r=(r<<1)|(j&1);rev[i]=r;win[i]=.5-.5*Math.cos(2*Math.PI*i/FN)}
+for(let i=0;i<FN/2;i++){cosT[i]=Math.cos(2*Math.PI*i/FN);sinT[i]=-Math.sin(2*Math.PI*i/FN)}
+function fftMag(x,off,out){fim.fill(0);for(let i=0;i<FN;i++)fre[rev[i]]=(x[off+i]||0)*win[i];
+  for(let size=2;size<=FN;size<<=1){const h=size>>1,step=FN/size;for(let i=0;i<FN;i+=size)for(let j=0;j<h;j++){const k=j*step,a=i+j,b=a+h,tr=fre[b]*cosT[k]-fim[b]*sinT[k],ti=fre[b]*sinT[k]+fim[b]*cosT[k];fre[b]=fre[a]-tr;fim[b]=fim[a]-ti;fre[a]+=tr;fim[a]+=ti}}
+  for(let k=0;k<FN/2;k++)out[k]=Math.hypot(fre[k],fim[k])}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const E={mult:1,mode:'chord',x:null,sr:11025,feat:null,res:null,notes:null,url:null,rec:null,raf:0,tabT:[]};
+const aud=$('earAudio');
+function status(t){$('earStatus').textContent=t}
+function prog(p){$('earProg').hidden=p==null;if(p!=null)$('earProg').firstElementChild.style.width=Math.round(p*100)+'%'}
+async function decodeTo11k(ab){const c=audio();const buf=await new Promise((res,rej)=>{const p=c.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+  const sr=11025,dur=Math.min(buf.duration,480),off=new OfflineAudioContext(1,Math.ceil(dur*sr),sr),s=off.createBufferSource();s.buffer=buf;s.connect(off.destination);s.start();
+  const r=await off.startRendering();return{x:r.getChannelData(0),sr,dur:buf.duration}}
+
+/* コード：12音の強さ（クロマ）→拍ごとにコードの形と照合→つながりを考えて決める */
+async function chordFeatures(x0,sr){const x=new Float32Array(x0.length+FN);x.set(x0,FN/2);const nF=Math.max(1,Math.floor((x.length-FN)/HOP)+1),mag=new Float64Array(FN/2),prev=new Float64Array(FN/2),pcOf=new Int8Array(FN/2).fill(-1),low=new Uint8Array(FN/2);
+  for(let k=1;k<FN/2;k++){const f=k*sr/FN;if(f<60||f>2000)continue;pcOf[k]=((Math.round(12*Math.log2(f/440)+69))%12+12)%12;low[k]=f<250?1:0}
+  const chroma=[],bass=[],flux=new Float32Array(nF),rms=new Float32Array(nF);
+  for(let t=0;t<nF;t++){fftMag(x,t*HOP,mag);const c=new Float32Array(12),b=new Float32Array(12);let fl=0,e=0;
+    for(let k=1;k<FN/2;k++){const m=mag[k],v=Math.log1p(m*10),d=v-prev[k];if(d>0)fl+=d;prev[k]=v;e+=m*m;const p=pcOf[k];if(p>=0){const w=Math.sqrt(m);c[p]+=w;if(low[k])b[p]+=w}}
+    chroma.push(c);bass.push(b);flux[t]=fl;rms[t]=Math.sqrt(e);if(t%150===0){prog(.15+.7*t/nF);await tick()}}
+  const on=new Float32Array(nF);let mean=0;flux.forEach(v=>mean+=v);mean/=nF;for(let i=0;i<nF;i++)on[i]=Math.max(0,flux[i]-mean);
+  const fps=sr/HOP;let best=-1,lag=fps/2;
+  for(let bpm=60;bpm<=180;bpm+=.5){const L=60*fps/bpm;let s=0;for(let i=0;i+L+1<nF;i++){const j=i+L,j0=Math.floor(j),fr=j-j0;s+=on[i]*(on[j0]*(1-fr)+on[j0+1]*fr)}
+    s=s/Math.max(1,nF-L)*Math.exp(-.5*Math.pow(Math.log2(bpm/110)/.9,2));if(s>best){best=s;lag=L}}
+  return{chroma,bass,on,rms,nF,fps,lag,sr}}
+function decodeChords(F,mult){const lag=F.lag*mult,{chroma,bass,on,rms,nF,fps}=F;let bp=0,bs=-1;
+  for(let p=0;p<lag;p+=.5){let s=0;for(let q=p;q<nF;q+=lag)s+=on[Math.round(q)]||0;if(s>bs){bs=s;bp=p}}
+  const SH=FN/4/HOP;let q0=bp;while(q0-lag>=-SH-lag*.35)q0-=lag;const beats=[];for(let q=q0;q<nF;q+=lag)beats.push(q);
+  const em=[],tot=new Float32Array(12);let emax=0;
+  beats.forEach((q,i)=>{const a=Math.max(0,Math.round(q+SH)),z=Math.min(nF,Math.round(q+SH+lag)),c=new Float32Array(12),b=new Float32Array(12);let en=0;
+    for(let t=a;t<z;t++){for(let p=0;p<12;p++){c[p]+=chroma[t][p];b[p]+=bass[t][p]}en+=rms[t]}
+    let n=0;c.forEach(v=>n+=v*v);n=Math.sqrt(n)||1;const bm=Math.max(...b)||1;c.forEach((v,p)=>tot[p]+=v/n);en/=Math.max(1,z-a);if(en>emax)emax=en;
+    em.push({c:Array.from(c,v=>v/n),b:Array.from(b,v=>v/bm),en})});
+  const S=TPL.length,sc=em.map(e=>{if(e.en<emax*.06)return TPL.map(()=>0).concat(1);
+    return TPL.map(T=>{let d=0;for(let p=0;p<12;p++)d+=e.c[p]*T.v[p];return(d/T.nrm+.22*e.b[T.r])*(T.seven?.95:1)}).concat(.35)});
+  const pen=.22;let dp=sc[0].slice(),bk=[];
+  for(let t=1;t<sc.length;t++){let mi=0;for(let j=1;j<=S;j++)if(dp[j]>dp[mi])mi=j;const nd=[],nb=[];
+    for(let j=0;j<=S;j++){const stay=dp[j],sw=dp[mi]-pen;if(stay>=sw){nd.push(stay+sc[t][j]);nb.push(j)}else{nd.push(sw+sc[t][j]);nb.push(mi)}}dp=nd;bk.push(nb)}
+  let j=0;for(let k=1;k<=S;k++)if(dp[k]>dp[j])j=k;const lab=new Array(sc.length);lab[sc.length-1]=j;for(let t=sc.length-1;t>0;t--){j=bk[t-1][j];lab[t-1]=j}
+  const name=j=>j===S?'N.C.':TPL[j].n,labels=lab.map(name);
+  let off=0,bo=-1e9;for(let o=0;o<4;o++){let s=0;for(let i=1;i<labels.length;i++)if(labels[i]!==labels[i-1])s+=(i-o)%4===0?1:-.5;if(s>bo){bo=s;off=o}}
+  const T=q=>Math.max(0,(q+SH)*HOP/F.sr),bars=[];
+  for(let i=off;i+3<labels.length;i+=4){const h1=labels[i]!=='N.C.'?labels[i]:labels[i+1],h2=labels[i+2]!=='N.C.'?labels[i+2]:labels[i+3];bars.push({t0:T(beats[i]),t1:T(beats[i]+4*lag),c:h1===h2?[h1]:[h1,h2]})}
+  while(bars.length&&bars[0].c.every(c=>c==='N.C.'))bars.shift();while(bars.length&&bars[bars.length-1].c.every(c=>c==='N.C.'))bars.pop();
+  const MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MIN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const kt=new Float32Array(12);lab.forEach(j=>{if(j<S)TPL[j].v.forEach((v,p)=>kt[p]+=v)});tot.set(kt);
+  let key='',kb=-1e9;const corr=(pr,r)=>{let s=0;for(let p=0;p<12;p++)s+=pr[(p-r+12)%12]*tot[p];return s};
+  for(let r=0;r<12;r++){const a=corr(MAJ,r),b=corr(MIN,r);if(a>kb){kb=a;key=CN[r]+' メジャー'}if(b>kb){kb=b;key=CN[r]+' マイナー'}}
+  return{bars,bpm:Math.round(60*fps/lag),key}}
+
+/* 単音：音程（YIN）→音の区切り→弦とフレットを、手の動きが少なくなるように決める */
+async function analyzeNotes(x,sr){const W=1024,H=256,tmin=12,tmax=300,n=Math.max(0,Math.floor((Math.min(x.length,sr*60)-W)/H)),mid=new Float32Array(n).fill(NaN),en=new Float32Array(n),d=new Float32Array(tmax+1);let emax=0;
+  for(let t=0;t<n;t++){let e=0;for(let i=0;i<W;i++){const v=x[t*H+i];e+=v*v}en[t]=Math.sqrt(e/W);if(en[t]>emax)emax=en[t]}
+  for(let t=0;t<n;t++){if(t%40===0){prog(.15+.75*t/n);await tick()}if(en[t]<emax*.08)continue;const o=t*H;
+    for(let tau=1;tau<=tmax;tau++){let s=0;for(let i=0;i<W-tmax;i++){const v=x[o+i]-x[o+i+tau];s+=v*v}d[tau]=s}
+    let run=0;for(let k=1;k<=tmax;k++){run+=d[k];d[k]=d[k]*k/(run||1)}
+    let tau=-1;for(let k=tmin;k<tmax;k++)if(d[k]<.15){while(k+1<tmax&&d[k+1]<d[k])k++;tau=k;break}
+    if(tau>0){const a=d[tau-1],b=d[tau],c=d[tau+1],den=a+c-2*b,tt=den?tau+(a-c)/(2*den):tau;mid[t]=12*Math.log2(sr/tt/440)+69}}
+  const r=Array.from(mid,(v,i)=>{const w=[];for(let k=i-2;k<=i+2;k++)if(k>=0&&k<n&&!isNaN(mid[k]))w.push(mid[k]);if(isNaN(v)||w.length<3)return -1;w.sort((p,q)=>p-q);return Math.round(w[w.length>>1])});
+  const ns=[];let i=0;
+  while(i<n){if(r[i]<40||r[i]>88){i++;continue}let j=i;
+    while(j+1<n&&r[j+1]===r[i]&&!(j+1-i>=3&&en[j+1]>en[j-1]*1.6&&en[j+1]>emax*.15))j++;
+    if(j-i+1>=3)ns.push({m:r[i],t:i*H/sr,d:(j-i+1)*H/sr});i=j+1}
+  if(!ns.length)return[];
+  const cand=ns.map(q=>{const c=[];for(let s=0;s<6;s++){const f=q.m-OPEN[s];if(f>=0&&f<=15)c.push({s,f})}return c});
+  let dp=cand[0].map(c=>c.f*.08);const bk=[];
+  for(let k=1;k<ns.length;k++){const nd=[],nb=[];cand[k].forEach(c=>{let bv=1e9,bj=0;cand[k-1].forEach((p,pj)=>{const df=Math.abs(c.f-p.f),mv=c.f===0||p.f===0?.3:Math.max(0,df-3)+df*.15,v=dp[pj]+mv+Math.abs(c.s-p.s)*.3+c.f*.08;if(v<bv){bv=v;bj=pj}});nd.push(bv);nb.push(bj)});dp=nd;bk.push(nb)}
+  let j=0;dp.forEach((v,k)=>{if(v<dp[j])j=k});for(let k=ns.length-1;k>=0;k--){Object.assign(ns[k],cand[k][j]);if(k)j=bk[k-1][j]}
+  return ns}
+
+/* 画面 */
+function earShow(){const ch=E.mode==='chord';$('earChord').hidden=!(ch&&E.res);$('earTab').hidden=!(!ch&&E.notes);
+  document.querySelectorAll('[data-em]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.em===E.mode))}
+function renderBars(){const R=E.res;$('earKey').textContent='キー '+R.key;$('earBpm').textContent=R.bpm+' BPM';
+  $('earBars').innerHTML=R.bars.map((b,i)=>`<button class="ebar" data-i="${i}"><small>${i+1}</small><span>${b.c.map(esc).join('<i>／</i>')}</span></button>`).join('');
+  const first=R.bars.find(b=>b.c[0]!=='N.C.');earCur(first?first.c[0]:'–');
+  const n=new Set(R.bars.flatMap(b=>b.c).filter(c=>c!=='N.C.'));$('earSum').textContent=R.bars.length+'小節・使われているコード：'+[...n].join(' ')}
+function earCur(c){$('earNow').textContent=c;diagram($('earDia'),c)}
+function renderEarTab(cur=-1){const ns=E.notes;
+  $('earTabGrid').innerHTML='<div class="tcol names">'+[5,4,3,2,1,0].map(i=>`<span>${SN[i]}</span>`).join('')+'</div>'+ns.map((q,j)=>`<div class="tcol${j===cur?' cur':''}">${[5,4,3,2,1,0].map(i=>`<span>${i===q.s?'<b>'+q.f+'</b>':''}</span>`).join('')}</div>`).join('');
+  $('earTabSum').textContent=ns.length+'音・'+ns.slice(0,40).map(q=>NOTES[q.m%12]).join(' ')+(ns.length>40?' …':'');
+  const el=$('earTabGrid').children[cur+1];if(el&&cur>=0)el.scrollIntoView({block:'nearest',inline:'nearest'})}
+async function run(){if(!E.x)return;try{
+  if(E.mode==='chord'){if(!E.feat){status('コードを聞き取っています…');E.feat=await chordFeatures(E.x,E.sr)}E.res=decodeChords(E.feat,E.mult);prog(null);
+    if(!E.res.bars.length){status('コードを聞き取れませんでした。音が小さいか、短すぎるかもしれません。');return}
+    status('できました。小節を押すとその位置から再生します。推定なので、違うところは耳で確かめてください。');renderBars()}
+  else{status('音程を聞き取っています…（最初の60秒まで）');E.notes=await analyzeNotes(E.x,E.sr);prog(null);
+    if(!E.notes.length){status('単音を聞き取れませんでした。1音ずつはっきり弾いた録音で試してください。');return}
+    status('できました。和音やバンドの音が混ざっていると、正しく出ないことがあります。');renderEarTab()}
+  earShow()}catch(e){prog(null);status('解析中にエラーが起きました。別のファイルで試してください。')}}
+async function load(blob,label){earStop();try{audio()}catch(e){return}
+  if(E.url)URL.revokeObjectURL(E.url);E.url=URL.createObjectURL(blob);aud.src=E.url;E.feat=null;E.res=null;E.notes=null;E.mult=1;earShow();
+  status('「'+label+'」を読み込んでいます…');prog(.05);
+  try{const d=await decodeTo11k(await blob.arrayBuffer());E.x=d.x;E.sr=d.sr;if(d.dur>480)status('8分を超えるので、最初の8分を使います。')}
+  catch(e){prog(null);E.x=null;status('このファイルは読み込めませんでした。Apple Musicの曲など、コピー防止の付いたファイルは使えません。');return}
+  if(!$('earName').value)$('earName').value=String(label).replace(/\.[^.]+$/,'').slice(0,60);
+  await run()}
+$('earFile').onchange=e=>{const f=e.target.files[0];if(f)load(f,f.name);e.target.value=''};
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-em]');if(!b||E.mode===b.dataset.em)return;earStop();E.mode=b.dataset.em;earShow();
+  if(E.x&&(E.mode==='chord'?!E.res:!E.notes))run()};
+function retempo(f){if(!E.feat)return;const m=Math.max(.5,Math.min(2,E.mult*f));if(m===E.mult)return;E.mult=m;E.res=decodeChords(E.feat,m);renderBars()}
+$('earHalf').onclick=()=>retempo(2);$('earDbl').onclick=()=>retempo(.5);
+function earLoop(){const R=E.res;if(!R||aud.paused)return;const t=aud.currentTime;let k=-1;R.bars.forEach((b,i)=>{if(t>=b.t0)k=i});
+  document.querySelectorAll('.ebar').forEach((el,i)=>el.classList.toggle('on',i===k));
+  if(k>=0){const b=R.bars[k],c=b.c.length>1&&t>=(b.t0+b.t1)/2?b.c[1]:b.c[0];if($('earNow').textContent!==c)earCur(c);if(E.lastK!==k){E.lastK=k;const el=$('earBars').children[k];if(el)el.scrollIntoView({block:'nearest'})}}
+  E.raf=requestAnimationFrame(earLoop)}
+function earStop(){aud.pause();cancelAnimationFrame(E.raf);E.tabT.forEach(clearTimeout);E.tabT=[];$('earPlay').textContent='▶ 原曲を再生';$('earTabPlay').textContent='▶ TABを再生';$('earOrig').textContent='原音を再生';if(E.notes&&E.mode==='tab')renderEarTab()}
+$('earPlay').onclick=()=>{if(!aud.paused)return earStop();aud.play().then(()=>{$('earPlay').textContent='■ 止める';earLoop()}).catch(()=>{})};
+$('earBars').onclick=e=>{const b=e.target.closest('.ebar');if(!b)return;aud.currentTime=E.res.bars[+b.dataset.i].t0;if(aud.paused)$('earPlay').click()};
+aud.onended=()=>earStop();
+$('earOrig').onclick=()=>{if(!aud.paused)return earStop();aud.currentTime=0;aud.play().then(()=>$('earOrig').textContent='■ 止める').catch(()=>{})};
+$('earTabPlay').onclick=()=>{if(E.tabT.length)return earStop();try{audio()}catch(e){return}const ns=E.notes,t0=ctx.currentTime+.1,s0=ns[0].t;
+  ns.forEach((q,j)=>{const t=t0+(q.t-s0);pluck(hz(q.m),t,Math.max(.4,q.d+.3),.4);E.tabT.push(setTimeout(()=>renderEarTab(j),(t-ctx.currentTime)*1000))});
+  E.tabT.push(setTimeout(earStop,(ns[ns.length-1].t-s0+1.2)*1000));$('earTabPlay').textContent='■ 止める'};
+$('earSave').onclick=()=>{const R=E.res;if(!R)return;const one=R.bars.every(b=>b.c.length===1);
+  const c=(one?R.bars.map(b=>b.c[0]):R.bars.flatMap(b=>b.c.length>1?b.c:[b.c[0],b.c[0]])).filter(x=>x!=='N.C.').slice(0,256);if(!c.length)return;
+  const s={n:($('earName').value.trim()||'耳コピした曲').slice(0,60),c,b:Math.max(40,Math.min(200,R.bpm)),k:one?4:2};S.songs.unshift(s);put('songs',S.songs);renderSongs();loadSong(s)};
+$('earRec').onclick=async()=>{if(E.rec){E.rec.mr.stop();return}
+  if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status('この環境では録音できません。音声ファイルを選んでください。');return}
+  try{audio();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const mr=new MediaRecorder(st),chunks=[],t0=Date.now();mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(E.rec.id);E.rec=null;$('earRec').textContent='🎤 マイクで録音';load(new Blob(chunks,{type:mr.mimeType||'audio/mp4'}),'録音 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}))};
+    mr.start();E.rec={mr,id:setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('earRec').textContent='■ 録音を止める '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=180)mr.stop()},500)};
+    status('録音中です。曲を流すか、ギターを弾いてください（最大3分）。');$('earRec').textContent='■ 録音を止める 0:00'}
+  catch(e){status('マイクを使えませんでした。このページをClaudeの中で開いているとマイクは使えません。音声ファイルを選ぶか、アプリ版・Web公開版で試してください。')}};
+
+const VIEWS=['chords','scales','songs','ear','tuner','log'];
+function go(v){if(!VIEWS.includes(v))v='chords';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.v===v);if(b.dataset.v===v)b.scrollIntoView({block:'nearest',inline:'nearest'})});
+  if(v!=='tuner')micOff();if(v!=='ear')earStop();if(v!=='scales')stopScale();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
