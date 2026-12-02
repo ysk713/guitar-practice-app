@@ -12,7 +12,7 @@ const swaps = [
   [">このブラウザに保存中<", ">この端末に保存中<"],
   [
     /\$\('micMsg'\)\.textContent='[^']*'/,
-    "$('micMsg').textContent='マイクを使えませんでした。iPhoneの「設定」→「ギター練習」でマイクをオンにしてから、もう一度押してください。'",
+    "$('micMsg').textContent='マイクを使えませんでした。iPhoneの「設定」でマイクの使用を許可してから、もう一度押してください。'",
   ],
 ];
 for (const [from, to] of swaps) {
@@ -32,6 +32,12 @@ md.getUserMedia=function(c){try{s.type='play-and-record'}catch(e){}return gum(c)
 
 const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ギター練習">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a2219">
+<link rel="apple-touch-icon" href="icon.png">
 <style>html{-webkit-text-size-adjust:100%}body{margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}img{max-width:100%}[hidden]{display:none!important}</style>
 ${audioSession}
 </head><body>
@@ -41,4 +47,6 @@ ${page}
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "index.html"), html);
+// ホーム画面に追加したときのアイコン（Web 公開版で使う）
+fs.copyFileSync(path.join(here, "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"), path.join(out, "icon.png"));
 console.log(`www/index.html を作りました（${Math.round(html.length / 1024)} KB）`);

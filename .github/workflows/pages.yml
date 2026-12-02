@@ -1,0 +1,38 @@
+# Web 版を GitHub Pages に公開する（https://ysk713.github.io/guitar-practice-app/）。
+# iPhone の Safari で開いて「ホーム画面に追加」すると、アプリのように使える（マイクのチューナーも動く）。
+# 初回だけ: リポジトリの Settings → Pages → Source を「GitHub Actions」にする。
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 公開するファイル（www/）を作る
+        run: node build-www.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -4,6 +4,11 @@
 claude.ai の Web 版と同じページ（`web/guitar-practice.html`）を [Capacitor](https://capacitorjs.com/) で包んでいます。
 Mac がなくても、GitHub の Mac（GitHub Actions）で組み立てて TestFlight に送れます。
 
+## すぐ使う（Web 版）
+
+- https://ysk713.github.io/guitar-practice-app/ を iPhone の Safari で開き、共有ボタン →「ホーム画面に追加」でアプリのように使えます（マイクのチューナーも動きます）。
+- 初回だけ、このリポジトリの Settings → Pages → Source を「GitHub Actions」にしてください（`.github/workflows/pages.yml` が公開します）。
+
 ## ファイル
 
 | ファイル | 内容 |
